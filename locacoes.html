@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Locações - Grupo ALF</title>
+    <!-- Reaproveitamos a sua fonte Inter padrão -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Link para o estilo global (com a Sidebar já configurada) -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Link para o estilo específico do módulo de locações -->
+    <link rel="stylesheet" href="locacoes.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- COMPONENTE: Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">ALF</div>
+            <div class="sidebar-title">
+                GRUPO ALF<br>
+                <span>SISTEMA DE GESTÃO</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <!-- Item 1: Mapa (Inativo aqui) -->
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+                            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+                            <line x1="9" y1="3" x2="9" y2="18"></line>
+                            <line x1="15" y1="6" x2="15" y2="21"></line>
+                        </svg>
+                        <span>Mapa de Cotação</span>
+                    </a>
+                </li>
+
+                <!-- Item 2: Locações (Ativo) -->
+                <li class="nav-item active">
+                    <a href="locacoes.html" class="nav-link">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+                            <path d="M3 4h9l1 7"/><path d="M4 11V4"/><path d="M8 10V4"/><path d="M18 5c-.6 0-1 .4-1 1v5.6"/><path d="m10 11 11 .9c.6 0 .9.5.8 1.1l-.8 5h-1"/><path d="M7 15h.01"/><circle cx="7" cy="15" r="4"/><path d="M16 18h-5"/><circle cx="18" cy="18" r="2"/>
+                        </svg>
+                        <span>Locações</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- COMPONENTE: Container Principal (com padding da sidebar já do CSS global) -->
+    <div class="container locacoes-container">
+        
+        <!-- ÁREA E CABEÇALHO EXCLUSIVOS PARA IMPRESSÃO (Oculto na Web) -->
+        <div id="cabecalho-relatorio" class="print-only" style="text-align: center; border-bottom: 2px solid #334155; padding-bottom: 16px; margin-bottom: 20px;">
+            <h1 style="margin: 0; font-size: 26px; font-weight: bold; color: #f8fafc;">GRUPO ALF</h1>
+            <h2 style="margin: 4px 0 8px 0; font-size: 16px; font-weight: normal; color: #cbd5e1;">Relatório Analítico de Locações</h2>
+            <p style="margin: 0 0 16px 0; font-size: 12px; color: #94a3b8;" id="dataEmissaoPdf"></p>
+            <!-- O Gráfico -->
+            <canvas id="graficoRelatorio" style="max-width: 400px; max-height: 200px; margin: 0 auto; display: block;"></canvas>
+        </div>
+
+        <!-- Cabeçalho Principal (Read) -->
+        <header class="locacoes-header">
+            <div class="header-titles">
+                <h1>Gestão de Locações</h1>
+                <p>Controle de equipamentos, prazos e faturamento &bull; <span id="dataAtualHeader" class="data-header"></span></p>
+            </div>
+            
+            <div class="header-toolbar">
+                <div class="search-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" id="inputBusca" placeholder="Buscar equipamento ou obra..." onkeyup="filtrarTabela()">
+                </div>
+                <!-- Botão Gerador de PDF -->
+                <button class="btn-novo" style="background-color: #ef4444;" onclick="gerarRelatorioPDF()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>PDF</span>
+                </button>
+                <!-- Botão Destaque Verde -->
+                <button class="btn-novo" onclick="abrirModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    <span>Nova Locação</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tabela (Listagem) -->
+        <main class="table-card">
+            <div class="table-responsive">
+                <table id="tabelaLocacoes">
+                    <thead>
+                        <tr>
+                            <th>Equipamento</th>
+                            <th>Obra / C.C.</th>
+                            <th>Fornecedor</th>
+                            <th>Retirada - Entrega</th>
+                            <th>Tipo / Valor</th>
+                            <th>Status</th>
+                            <th class="al-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabela">
+                        <!-- Linhas geradas via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <!-- Estado Vazio -->
+            <div id="emptyState" class="empty-state">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <p>Nenhuma locação cadastrada ainda.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- COMPONENTE: Modal de Cadastro Escuro -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nova Locação</h2>
+                <button class="btn-fechar" onclick="fecharModal()">&times;</button>
+            </div>
+            
+            <form id="formLocacao" onsubmit="salvarLocacao(event)">
+                <!-- Sessão 1: Informações Básicas -->
+                <div class="form-section">
+                    <h3>1. Informações Básicas</h3>
+                    <div class="grid-col-3">
+                        <div class="input-group">
+                            <label>Equipamento *</label>
+                            <input type="text" id="equipamento" required placeholder="Ex: Retroescavadeira JCB">
+                        </div>
+                        <div class="input-group">
+                            <label>Fornecedor (Onde foi locado) *</label>
+                            <input type="text" id="fornecedor" required placeholder="Ex: DINC Locações">
+                        </div>
+                        <div class="input-group">
+                            <label>Obra / Centro de Custo *</label>
+                            <input type="text" id="obra" required placeholder="Ex: SSF1 - Terraplenagem">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sessão 2: Prazos e Operação -->
+                <div class="form-section">
+                    <h3>2. Prazos e Operação</h3>
+                    <div class="grid-col-2">
+                        <div class="input-group">
+                            <label>Solicitante</label>
+                            <input type="text" id="solicitante" placeholder="Ex: Airam Filgueira">
+                        </div>
+                        <div class="input-group">
+                            <label>Operador Responsável</label>
+                            <input type="text" id="operador" placeholder="Ex: Adevanilso">
+                        </div>
+                    </div>
+                    <div class="grid-col-3" style="margin-top: 15px;">
+                        <div class="input-group">
+                            <label>Horímetro / Odômetro Inicial</label>
+                            <input type="number" id="horimetro" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Data de Retirada *</label>
+                            <input type="date" id="dataRetirada" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Data de Entrega</label>
+                            <input type="date" id="dataEntrega">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sessão 3: Financeiro -->
+                <div class="form-section">
+                    <h3>3. Financeiro</h3>
+                    <div class="grid-col-3">
+                        <div class="input-group">
+                            <label>Tipo de Cobrança *</label>
+                            <select id="tipoCobranca" required>
+                                <option value="Mensal">Mensal</option>
+                                <option value="Quinzena">Quinzena</option>
+                                <option value="Semana">Semana</option>
+                                <option value="Diária">Diária</option>
+                                <option value="Hora">Hora</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Valor Unitário (R$) *</label>
+                            <input type="text" id="valorUnitario" required placeholder="R$ 0,00" onkeyup="formatarMoeda(this)">
+                        </div>
+                        <div class="input-group">
+                            <label>Nota Fiscal / Fatura</label>
+                            <input type="text" id="notaFiscal" placeholder="Número da NF">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sessão 4: Controle e Auditoria -->
+                <div class="form-section">
+                    <h3>4. Controle e Auditoria</h3>
+                    <div class="input-group">
+                        <label>Status da Locação *</label>
+                        <select id="statusLocacao" required>
+                            <option value="Ativa">Ativa</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Manutenção">Em Manutenção</option>
+                            <option value="Devolvida">Devolvida</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="margin-top: 15px;">
+                        <label>Observações / Avarias na entrega</label>
+                        <textarea id="observacoes" rows="3" placeholder="Insira detalhes sobre o estado do equipamento, avarias, etc..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Identificador Oculto -->
+                <input type="hidden" id="locacaoId">
+                <input type="hidden" id="locacaoRenovadaId">
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+                    <button type="submit" class="btn-save">Salvar Locação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- COMPONENTE: Modal de Histórico -->
+    <div id="modalOverlayHistorico" class="modal-overlay">
+        <div class="modal-card" style="max-width: 650px;">
+            <div class="modal-header">
+                <h2>Histórico: <span id="historicoNomeEquipamento"></span></h2>
+                <button class="btn-fechar" onclick="fecharModalHistorico()">&times;</button>
+            </div>
+            
+            <div class="form-section">
+                <div class="table-responsive">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr>
+                                <th style="padding: 12px; border-bottom: 1px solid #334155; color: #94a3b8;">Período e Prazo</th>
+                                <th style="padding: 12px; border-bottom: 1px solid #334155; color: #94a3b8;">Obra / C.C.</th>
+                                <th style="padding: 12px; border-bottom: 1px solid #334155; color: #94a3b8;">Valor Base e Custo Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpoTabelaHistorico">
+                            <!-- Linhas de histórico injetadas via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer" style="justify-content: space-between; align-items: center;">
+                <div style="font-size: 15px; font-weight: 600; color: #38bdf8;">
+                    Total Acumulado: <span id="historicoTotalAcumulado" style="font-weight: 800; font-size: 18px; margin-left: 8px;">R$ 0,00</span>
+                </div>
+                <button type="button" class="btn-cancel" onclick="fecharModalHistorico()" style="background-color: #334155; color: #fff;">Fechar Histórico</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPONENTE: Modal Específico de Renovação -->
+    <div id="modalOverlayRenovacao" class="modal-overlay">
+        <div class="modal-card" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2>Renovação de Contrato</h2>
+                <button class="btn-fechar" onclick="fecharModalRenovacao()">&times;</button>
+            </div>
+            
+            <form id="formRenovacao" onsubmit="salvarRenovacao(event)">
+                <div class="form-section">
+                    <p style="font-size: 14px; color: #94a3b8; margin: 0 0 16px 0;" id="subtituloRenovacao"></p>
+                    
+                    <!-- Fim do Contrato Anterior -->
+                    <div style="background-color: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                        <span style="font-size: 12px; color: #cbd5e1; display: block; margin-bottom: 4px;">Fim do Contrato Anterior:</span>
+                        <strong style="color: #60a5fa; font-size: 15px;" id="dataFimAnteriorDesc"></strong>
+                    </div>
+
+                    <div class="grid-col-3">
+                        <div class="input-group">
+                            <label>Nova Data Início *</label>
+                            <input type="date" id="renovDataInicio" required oninput="calcularDataFim()">
+                        </div>
+                        <div class="input-group">
+                            <label>+ Dias (Opcional)</label>
+                            <input type="number" id="qtdDiasRenovacao" placeholder="Ex: 15" oninput="calcularDataFim()" min="1">
+                        </div>
+                        <div class="input-group">
+                            <label>Nova Data Fim</label>
+                            <input type="date" id="renovDataFim">
+                        </div>
+                    </div>
+                    
+                    <div class="grid-col-2" style="margin-top: 16px;">
+                        <div class="input-group">
+                            <label>Novo Período *</label>
+                            <select id="renovPeriodo" required>
+                                <option value="Mensal">Mensal</option>
+                                <option value="Quinzena">Quinzena</option>
+                                <option value="Semana">Semana</option>
+                                <option value="Diária">Diária</option>
+                                <option value="Hora">Hora</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Novo Valor Unitário (R$) *</label>
+                            <input type="text" id="renovValor" required placeholder="R$ 0,00" onkeyup="formatarMoeda(this)">
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="renovLocacaoPaiId">
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="fecharModalRenovacao()">Cancelar</button>
+                    <button type="submit" class="btn-save" style="background-color: #10b981;">Confirmar Renovação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- UI: Toast Notification (Alert) -->
+    <div id="toastNotification" class="toast"></div>
+
+    <!-- Script de Gestão Locações JS -->
+    <script src="locacoes.js"></script>
+    
+    <!-- Pequeno script na mesma página para marcar a rota ativa no sidebar (se index não estivesse ativo por CSS hardcoded) -->
+    <script>
+        // Correção de rota index.html -> locacoes.html no sidebar 
+        document.querySelectorAll('.nav-link').forEach(link => {
+            if(link.getAttribute('href') === 'locacoes.html'){
+                link.parentElement.classList.add('active');
+            } else {
+                link.parentElement.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+/* ==========================================================================
+   MÓDULO DE LOCAÇÕES - ESTILIZAÇÃO (DARK MODE)
+   ========================================================================== */
+
+/* Remove margem padrão que às vezes distorce a tela */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background-color: #0f172a; /* Slate 900 base */
+    color: #f8fafc;
+}
+
+/* Redefinição de CONTAINER focada na tela de locações */
+.locacoes-container {
+    padding: 24px;
+    height: 100vh;
+    overflow-y: auto;
+    background-color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ==========================================================================
+   CABEÇALHO E TOOLBAR
+   ========================================================================== */
+.locacoes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.header-titles h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 4px 0;
+}
+
+.header-titles p {
+    font-size: 14px;
+    color: #94a3b8; /* Slate 400 */
+    margin: 0;
+}
+
+.header-toolbar {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box svg {
+    position: absolute;
+    left: 12px;
+    color: #64748b;
+}
+
+.search-box input {
+    background-color: #1e293b; /* Slate 800 */
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 10px 10px 36px;
+    color: #f8fafc;
+    width: 250px;
+    font-size: 14px;
+    transition: all 0.2s;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: #3b82f6; /* Azul no focus */
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.btn-novo {
+    background-color: #10b981; /* Verde Emerald */
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+}
+
+.btn-novo:hover {
+    background-color: #059669; /* Verde mais escuro no hover */
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   TABELA PRINCIPAL DE CONTEÚDO
+   ========================================================================== */
+.table-card {
+    background-color: #1e293b; /* Surface do card */
+    border: 1px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    width: 100%;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+table th {
+    background-color: #0f172a; /* Slate 900 escuro para o cabeçalho */
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 16px;
+    border-bottom: 1px solid #334155;
+    white-space: nowrap;
+}
+
+table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    color: #cbd5e1;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.al-center {
+    text-align: center;
+}
+
+/* Ações (Botões da Tabela) */
+.btn-icon {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #64748b;
+    padding: 6px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon:hover {
+    background-color: #334155;
+}
+
+.edit-icon:hover { color: #f59e0b; } /* Amarelo Lápis */
+.renovar-icon:hover { color: #3b82f6; } /* Azul Sincronia */
+.historico-icon:hover { color: #f8fafc; } /* Branco Neve Histórico */
+.delete-icon:hover { color: #ef4444; }
+
+/* Empty State */
+.empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0;
+    color: #64748b;
+}
+
+.empty-state p {
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+/* ==========================================================================
+   BADGES DE STATUS E FINANCEIRO
+   ========================================================================== */
+.badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    text-align: center;
+}
+
+.badge-ativa { background-color: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+.badge-manutencao { background-color: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.badge-pendente { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+.badge-devolvida { background-color: rgba(100, 116, 139, 0.15); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.3); }
+.badge-renovado { background-color: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); } /* Roxo para Contínuo na Obra */
+.badge-atrasado { background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+/* Data Dinâmica Header */
+.data-header {
+    color: #38bdf8;
+    font-weight: 500;
+}
+
+/* Indicadores de Prazos */
+.prazo-tag {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.prazo-faltam { background-color: rgba(52, 211, 153, 0.1); color: #10b981; }
+.prazo-hoje { background-color: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+.prazo-atrasado { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+.info-subtext {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.prazo-historico {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #38bdf8; /* Azul claro sutil para o Dark Mode */
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   ACCORDION: Histórico de Vínculo na Tabela
+   ========================================================================== */
+.chevron-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    margin-right: 8px;
+    padding: 2px 4px;
+    transition: transform 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.chevron-btn.expandido {
+    transform: rotate(90deg);
+}
+
+.linha-historico {
+    display: none;
+    background-color: rgba(15, 23, 42, 0.5); /* fundo mais profundo no dark mode */
+}
+.linha-historico.visivel {
+    display: table-row;
+    animation: fadeIn 0.4s ease;
+}
+.linha-historico > td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02) !important;
+}
+
+/* Indentação Visual de Elo (Galho filho) */
+.linha-historico td:first-child {
+    padding-left: 45px !important;
+    position: relative;
+}
+.linha-historico td:first-child::before {
+    content: "↳";
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #475569;
+    font-size: 16px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   MODAL DE CADASTRO / EDIÇÃO
+   ========================================================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: none; /* Flex via JS */
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+}
+
+.modal-card {
+    background-color: #1e293b;
+    width: 90%;
+    max-width: 850px;
+    max-height: 90vh;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+    overflow-y: auto; /* Rolagem interna */
+}
+
+.modal-overlay.active .modal-card {
+    transform: scale(1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    background-color: #0f172a;
+    border-bottom: 1px solid #334155;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* ==========================================================================
+   TOAST FEEDBACK (Alert)
+   ========================================================================== */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #10b981; /* Verde esmeralda */
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    font-weight: 600;
+    font-size: 14px;
+    transform: translateY(120px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    z-index: 9999;
+    border-left: 5px solid #059669;
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-fechar {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.2s;
+    line-height: 1;
+}
+
+.btn-fechar:hover {
+    color: #ef4444;
+}
+
+#formLocacao {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Grupos Focados (Sessões) */
+.form-section {
+    padding: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+}
+
+.form-section h3 {
+    margin: 0 0 16px 0;
+    font-size: 14px;
+    color: #38bdf8; /* Azul claro para título de bloco */
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Grids do Modal */
+.grid-col-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.grid-col-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #cbd5e1;
+}
+
+/* Unificando Inputs */
+.input-group input,
+.input-group select,
+.input-group textarea {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    color-scheme: dark;
+}
+
+.input-group input::placeholder,
+.input-group textarea::placeholder {
+    color: #475569;
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.input-group textarea {
+    resize: vertical;
+}
+
+/* Rodapé do Modal */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 24px;
+    background-color: #0f172a;
+    border-top: 1px solid #334155;
+    position: sticky;
+    bottom: 0;
+}
+
+.btn-cancel, .btn-save {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-cancel {
+    background-color: transparent;
+    color: #cbd5e1;
+}
+
+.btn-cancel:hover {
+    background-color: #334155;
+    color: #fff;
+}
+
+.btn-save {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.btn-save:hover {
+    background-color: #2563eb;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE (Telas menores)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .grid-col-3, .grid-col-2 {
+        grid-template-columns: 1fr;
+    }
+    
+    .locacoes-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .modal-card {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+    }
+}
+
+/* ==========================================================================
+   RELATÓRIO PDF (@media print) OFICIAL ERP
+   ========================================================================== */
+.print-only {
+    display: none;
+}
+
+@media print {
+    /* 1. Configuração da Página e Cores Cruciais */
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+    
+    html, body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        font-family: Arial, sans-serif !important;
+    }
+
+    main, .locacoes-container, .table-card {
+        background-color: #0f172a !important;
+        height: auto !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    /* 2. Limpeza Extrema da Interface */
+    .sidebar, .locacoes-header, .header-toolbar, 
+    .modal-overlay, .btn-icon, .chevron-btn, .toast,
+    .empty-state, .search-box {
+        display: none !important;
+    }
+
+    /* Exibição do Cabeçalho Padrão ERP */
+    .print-only {
+        display: block !important;
+    }
+
+    /* 3. Tabela Nível Corporativo Dark Mode */
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+    table th {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        font-weight: bold !important;
+        border-bottom: 2px solid #334155 !important;
+        padding: 10px !important;
+        text-align: left !important;
+    }
+    table td {
+        background-color: #1e293b !important;
+        color: #e2e8f0 !important;
+        border-bottom: 1px solid #334155 !important;
+        padding: 8px 12px !important;
+        text-align: left !important;
+    }
+
+    /* Estilização controlada de Crachás de PDF */
+    .badge {
+        border-radius: 4px !important;
+        border: 1px solid #94a3b8 !important;
+        background: transparent !important;
+        padding: 2px 6px !important;
+        font-weight: 600 !important;
+    }
+    .badge-ativa { color: #065f46 !important; border-color: #065f46 !important; }
+    .badge-renovado { color: #475569 !important; border-color: #475569 !important; }
+    .badge-atrasado { color: #991b1b !important; border-color: #991b1b !important; }
+    .badge-devolvida { color: #1f2937 !important; border-color: #1f2937 !important; }
+    
+    .prazo-tag {
+        border: 1px solid #64748b !important;
+        color: #334155 !important;
+        background: transparent !important;
+        padding: 1px 4px !important;
+    }
+
+    .info-subtext {
+        color: #6b7280 !important;
+        font-size: 0.75rem !important;
+    }
+
+    /* 4. Hierarquia Visual Clara (Histórico Pai vs Filha) */
+    .linha-historico {
+        display: table-row !important;
+        background-color: #0f172a !important;
+    }
+    .linha-historico td {
+        background-color: #0f172a !important; /* Mesclar ao fundo da pagina */
+        color: #94a3b8 !important;
+        border-bottom: 1px solid #1e293b !important;
+        font-size: 0.85rem !important;
+        font-style: italic !important;
+    }
+    .linha-historico td:first-child {
+        padding-left: 2rem !important;
+    }
+    .linha-historico td:first-child::before {
+        display: none !important; /* Esconde e seta decorativa pois já tem recuo */
+    }
+
+    /* Esconder Coluna Ações Inteira */
+    table th:last-child, table td:last-child {
+        display: none !important; 
+        width: 0 !important;
+    }
+}
