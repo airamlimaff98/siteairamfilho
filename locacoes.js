@@ -176,13 +176,17 @@ function salvarLocacao(event) {
 function renderizarTabela(termoBusca = '') {
     const tbody = document.getElementById('corpoTabela');
     const emptyState = document.getElementById('emptyState');
-    tbody.innerHTML = ''; 
+    tbody.innerHTML = '';
 
     if (locacoes.length === 0) {
         emptyState.style.display = 'flex';
         tbody.parentElement.style.display = 'none';
         return;
     }
+
+    // Lê o filtro de status atual do select (fallback para 'ativas' se elemento não existir ainda)
+    const filtroStatusEl = document.getElementById('filtroStatus');
+    const filtroStatus = filtroStatusEl ? filtroStatusEl.value : 'ativas';
 
     // 1. Agrupamento pelo Elo (grupoId ou fallback pro id se for antigo)
     const grupos = {};
@@ -194,32 +198,42 @@ function renderizarTabela(termoBusca = '') {
 
     let contagemRender = 0;
 
-    // 2. Renderização Inteligente
+    // 2. Renderização Inteligente com suporte ao Filtro de Status
     Object.values(grupos).forEach(grupo => {
         // Ordena: locação com maior ID (mais recente) vira o Pai Ativo no índice 0
         grupo.sort((a, b) => b.id - a.id);
-        
-        // Verifica Filtro cruzado no grupo
+
+        const locPai = grupo[0];
+        const statusPai = locPai.status;
+
+        // --- FILTRO DE STATUS ---
+        // 'ativas'     → exibe apenas se o pai NOT está Encerrado (comportamento original)
+        // 'encerradas' → exibe apenas grupos cujo pai foi Encerrado
+        // 'todas'      → exibe todos sem restrição de status
+        if (filtroStatus === 'ativas' && statusPai === 'Encerrada') return;
+        if (filtroStatus === 'encerradas' && statusPai !== 'Encerrada') return;
+        // filtroStatus === 'todas' → deixa passar tudo
+
+        // Verifica Filtro de texto cruzado no grupo
         if (termoBusca !== '') {
-            const match = grupo.some(loc => 
+            const match = grupo.some(loc =>
                 (loc.equipamento||'').toLowerCase().includes(termoBusca) ||
                 (loc.obra||'').toLowerCase().includes(termoBusca) ||
                 (loc.fornecedor||'').toLowerCase().includes(termoBusca) ||
                 (loc.status||'').toLowerCase().includes(termoBusca)
             );
-            if (!match) return; // ignora se nada der match
+            if (!match) return;
         }
 
         contagemRender++;
-        
-        const locPai = grupo[0];
+
         const locFilhas = grupo.slice(1);
         const temFilhas = locFilhas.length > 0;
         const toggleID = locPai.grupoId || locPai.id;
-        
+
         // Renderiza Linha Principal Aberta
         tbody.appendChild(montarHtmlTr(locPai, false, toggleID, temFilhas));
-        
+
         // Renderiza Filhas Fechadas (Subníveis)
         if (temFilhas) {
             locFilhas.forEach(filha => {
@@ -244,6 +258,11 @@ function montarHtmlTr(loc, isFilha, toggleID, temFilhas) {
     if (isFilha) {
         tr.classList.add('linha-historico');
         tr.classList.add(`grupo-${toggleID}`);
+    }
+
+    // Marca visualmente linhas de contratos encerrados (útil na view "Todas")
+    if (loc.status === 'Encerrada') {
+        tr.classList.add('linha-encerrada');
     }
 
     let statusDinamico = loc.status;
@@ -278,6 +297,7 @@ function montarHtmlTr(loc, isFilha, toggleID, temFilhas) {
         case 'Devolvida': badgeClass = 'badge-devolvida'; break;
         case 'Em Atraso': badgeClass = 'badge-atrasado'; break;
         case 'Renovado': badgeClass = 'badge-renovado'; break;
+        case 'Encerrada': badgeClass = 'badge-encerrada'; break;
         default: badgeClass = 'badge-devolvida';
     }
 
@@ -316,17 +336,23 @@ function montarHtmlTr(loc, isFilha, toggleID, temFilhas) {
             <span class="badge ${badgeClass}">${statusDinamico}</span>
         </td>
         <td class="al-center" style="white-space: nowrap;">
+            <!-- Botão Histórico: sempre visível -->
             <button class="btn-icon historico-icon" onclick="exibirHistorico('${loc.equipamento}')" title="Extrato Geral">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </button>
-            ${!isFilha ? `
+            ${loc.status !== 'Encerrada' && !isFilha ? `
+            <!-- Botões de operação: apenas para locações ATIVAS (pai não encerrado) -->
             <button class="btn-icon renovar-icon" onclick="abrirRenovacao(${loc.id})" title="Renovar">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
             </button>
-            ` : ''}
+            <button class="btn-icon encerrar-icon" onclick="encerrarContrato(${loc.id})" title="Encerrar Contrato">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>
+            </button>
             <button class="btn-icon edit-icon" onclick="editarLocacao(${loc.id})" title="Editar Correção">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
             </button>
+            ` : ''}
+            <!-- Botão Excluir: sempre visível (permite limpeza do histórico) -->
             <button class="btn-icon delete-icon" onclick="excluirLocacao(${loc.id})" title="Excluir do Banco">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
@@ -521,6 +547,83 @@ function excluirLocacao(id) {
 }
 
 // ==========================================
+// ENCERRAMENTO DE CONTRATO
+// ==========================================
+function encerrarContrato(idLocacao) {
+    const locacao = locacoes.find(loc => loc.id === idLocacao);
+    if (!locacao) return;
+
+    // Preenche o modal com dados dinâmicos
+    document.getElementById('encerrarEquipamentoNome').textContent = locacao.equipamento;
+    document.getElementById('encerrarLocacaoId').value = idLocacao;
+
+    // Pré-preenche a data de devolução com a data de hoje (formato local YYYY-MM-DD)
+    const hojeISO = new Date().toLocaleDateString('en-CA');
+    document.getElementById('encerrarDataDevolucao').value = hojeISO;
+
+    // Define a data mínima como a data de retirada/início do ciclo
+    if (locacao.dataRetirada) {
+        document.getElementById('encerrarDataDevolucao').min = locacao.dataRetirada;
+    }
+
+    // Abre o modal
+    document.getElementById('modalOverlayEncerramento').style.display = 'flex';
+    setTimeout(() => {
+        document.getElementById('modalOverlayEncerramento').classList.add('active');
+        document.getElementById('encerrarDataDevolucao').focus();
+    }, 50);
+}
+
+function fecharModalEncerramento() {
+    document.getElementById('modalOverlayEncerramento').classList.remove('active');
+    setTimeout(() => {
+        document.getElementById('modalOverlayEncerramento').style.display = 'none';
+    }, 300);
+}
+
+function confirmarEncerramento(event) {
+    event.preventDefault();
+
+    const idLocacao = parseInt(document.getElementById('encerrarLocacaoId').value);
+    const dataDevolucao = document.getElementById('encerrarDataDevolucao').value;
+
+    if (!dataDevolucao) {
+        alert('Por favor, informe a data de devolução.');
+        return;
+    }
+
+    const index = locacoes.findIndex(loc => loc.id === idLocacao);
+    if (index === -1) return;
+
+    const locacao = locacoes[index];
+
+    // Validação: data de devolução não pode ser anterior à data de início
+    if (locacao.dataRetirada) {
+        const [ar, mr, dr] = locacao.dataRetirada.split('-');
+        const dataInicio = new Date(ar, mr - 1, dr);
+        dataInicio.setHours(0, 0, 0, 0);
+
+        const [ad, md, dd] = dataDevolucao.split('-');
+        const dataDev = new Date(ad, md - 1, dd);
+        dataDev.setHours(0, 0, 0, 0);
+
+        if (dataDev < dataInicio) {
+            alert(`A data de devolução não pode ser anterior à data de retirada (${formatarDataBR(locacao.dataRetirada)}).`);
+            return;
+        }
+    }
+
+    // Atualiza o registro no localStorage
+    locacoes[index].status = 'Encerrada';
+    locacoes[index].dataEntrega = dataDevolucao; // Define/atualiza a data fim do ciclo
+
+    salvarDadosLocal();
+    fecharModalEncerramento();
+    renderizarTabela();
+    mostrarToast(`Contrato de "${locacao.equipamento}" encerrado com sucesso!`);
+}
+
+// ==========================================
 // 4. FUNCIONALIDADES EXTRAS E HISTÓRICO
 // ==========================================
 
@@ -614,7 +717,7 @@ function fecharModalHistorico() {
     }, 300);
 }
 
-// Busca e Filtro Atualizada para injetar na renderização Pai
+// Busca e Filtro: lê tanto o texto quanto o select de status
 function filtrarTabela() {
     const termo = document.getElementById('inputBusca').value.toLowerCase();
     renderizarTabela(termo);

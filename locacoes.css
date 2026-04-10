@@ -173,7 +173,60 @@ table tbody tr:hover {
 .edit-icon:hover { color: #f59e0b; } /* Amarelo Lápis */
 .renovar-icon:hover { color: #3b82f6; } /* Azul Sincronia */
 .historico-icon:hover { color: #f8fafc; } /* Branco Neve Histórico */
+.encerrar-icon:hover { color: #f97316; } /* Laranja Encerramento */
 .delete-icon:hover { color: #ef4444; }
+
+/* ==========================================================================
+   FILTRO DE STATUS (Select ao lado do input de busca)
+   ========================================================================== */
+.filtro-status-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.filtro-status-icon {
+    position: absolute;
+    left: 11px;
+    color: #64748b;
+    pointer-events: none;
+    z-index: 1;
+}
+
+#filtroStatus {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 500;
+    padding: 10px 36px 10px 32px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    color-scheme: dark;
+}
+
+#filtroStatus:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+#filtroStatus:hover {
+    border-color: #475569;
+    background-color: #253347;
+}
+
+/* Destaque sutil na linha quando status = Encerrada (visível na view "Todas") */
+tr.linha-encerrada td {
+    opacity: 0.65;
+}
 
 /* Empty State */
 .empty-state {
@@ -208,6 +261,7 @@ table tbody tr:hover {
 .badge-devolvida { background-color: rgba(100, 116, 139, 0.15); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.3); }
 .badge-renovado { background-color: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); } /* Roxo para Contínuo na Obra */
 .badge-atrasado { background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge-encerrada { background-color: rgba(249, 115, 22, 0.12); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); } /* Laranja para Encerrado */
 
 /* Data Dinâmica Header */
 .data-header {
